@@ -6,6 +6,7 @@ export const metadata = pageMeta({
   path: "/diagnosis",
 });
 
+import Link from "next/link";
 import { DiagnosisFlow } from "@/components/templates/DiagnosisFlow";
 import { Section, Container, H2 } from "@/components/ui";
 import { DIAGNOSIS } from "@/content/home";
@@ -22,7 +23,7 @@ import { DIAGNOSIS_QUESTIONS } from "@/content/diagnosis";
 
 /** 폼 옆에 두는 세 가지 사실 — 시작을 망설이게 하는 질문에 미리 답합니다 */
 const FACTS = [
-  { k: "문항", v: `${DIAGNOSIS_QUESTIONS.length}개 · 약 3분` },
+  { k: "순서", v: `${DIAGNOSIS_QUESTIONS.length}문항 → 1차 요약 → 회신 정보 · 약 3분` },
   { k: "비용", v: "없음" },
   { k: "회신", v: "담당 플래너가 직접 읽고 영업일 1일 내" },
 ];
@@ -53,7 +54,7 @@ const AREAS = [
 
 const STEPS = [
   { t: "5개 문항 응답", d: "각 영역당 한 문항. 고민 없이 지금 상태에 가까운 답을 고르시면 됩니다." },
-  { t: "병원 정보 입력", d: "결과를 보내드릴 병원명과 연락처를 남겨주세요." },
+  { t: "1차 요약 확인 · 회신 정보", d: "응답으로 본 요약을 먼저 보여드립니다. 결과를 받으실 병원명과 전화번호 또는 이메일 하나만 남겨주세요." },
   { t: "담당 플래너 검토", d: "자동 점수만 보내지 않습니다. 답변을 사람이 읽고 해석합니다." },
   { t: "결과 회신", d: "영업일 기준 1일 내에 지금 위치와 우선순위를 정리해 연락드립니다." },
 ];
@@ -73,7 +74,7 @@ const FAQ = [
   },
   {
     q: `총 ${DIAGNOSIS_QUESTIONS.length}문항이 전부인가요?`,
-    a: `네, ${DIAGNOSIS_QUESTIONS.length}문항과 병원 정보 입력이 전부입니다. 더 깊은 내용은 담당 플래너가 연락드릴 때 여쭙습니다.`,
+    a: `네, ${DIAGNOSIS_QUESTIONS.length}문항과 회신 정보(병원명, 전화번호나 이메일 중 하나)가 전부입니다. 더 깊은 내용은 담당 플래너가 연락드릴 때 여쭙습니다.`,
   },
 ];
 
@@ -103,6 +104,10 @@ export default function Page() {
                   </div>
                 ))}
               </dl>
+
+              <Link href="/#report-sample" className="diagnosis-sample">
+                진단 리포트 샘플 먼저 보기 <span aria-hidden="true">→</span>
+              </Link>
 
               <p className="diagnosis-note">
                 진단 결과는 상담을 위한 참고 자료이며, 의학적 진단이나 치료 효과를

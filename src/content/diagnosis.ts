@@ -1,15 +1,23 @@
 /**
  * 메디컬 진단 시스템 — 5개 영역 자가진단 질문.
  *
- * 점수 산정 로직은 아직 미정이라, 현재는 선택 결과를 저장하지 않고
- * 흐름만 진행합니다. 스코어링이 정해지면 여기 가중치를 붙이면 됩니다.
+ * 연락처를 남기기 전에 응답만으로 본 1차 요약을 보여줍니다(DiagnosisFlow).
+ * levels 는 보기 순서와 짝입니다 — 0 양호 · 1 보통 · 2 점검 필요 · null 해당 없음.
+ * 점수가 아니라 "어디부터 볼지"를 고르는 용도입니다. 최종 판단은 담당 플래너가 합니다.
  */
+
+export type Level = 0 | 1 | 2 | null;
+
+export const LEVEL_LABELS = ["양호", "보통", "점검 필요"] as const;
 
 export type DiagnosisQuestion = {
   /** 진단 영역 — content/home.ts의 DIAGNOSIS.items 순서와 일치 */
   area: string;
   q: string;
   options: string[];
+  levels: Level[];
+  /** 점검 필요일 때 요약에 붙는 한 줄 */
+  hint: string;
 };
 
 export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
@@ -22,6 +30,8 @@ export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
       "생각은 해봤지만 정리된 적 없다",
       "생각해본 적 없다",
     ],
+    levels: [0, 1, 2, 2],
+    hint: "채널마다 다른 말을 하고 있을 가능성이 큽니다.",
   },
   {
     area: "검색 진단",
@@ -32,6 +42,8 @@ export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
       "한참 내려야 나온다",
       "찾아본 적 없다",
     ],
+    levels: [0, 1, 2, 2],
+    hint: "환자가 병원을 찾는 첫 관문에서 놓치고 있을 수 있습니다.",
   },
   {
     area: "콘텐츠 진단",
@@ -42,6 +54,8 @@ export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
       "거의 올리지 못했다",
       "운영하는 채널이 없다",
     ],
+    levels: [0, 1, 2, 2],
+    hint: "멈춘 채널은 없는 것보다 신뢰를 더 깎습니다.",
   },
   {
     area: "광고 진단",
@@ -52,6 +66,8 @@ export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
       "광고는 하는데 모른다",
       "광고를 하지 않는다",
     ],
+    levels: [0, 1, 2, null],
+    hint: "광고비가 예약으로 돌아오는지부터 확인이 필요합니다.",
   },
   {
     area: "AI 검색 진단",
@@ -62,5 +78,7 @@ export const DIAGNOSIS_QUESTIONS: DiagnosisQuestion[] = [
       "확인해본 적 없다",
       "AI 검색을 잘 모른다",
     ],
+    levels: [0, 2, 2, 2],
+    hint: "AI 추천 답변에서 빠지면 새로 찾는 환자에게 보이지 않습니다.",
   },
 ];

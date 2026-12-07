@@ -65,6 +65,109 @@ function MoreButton({ href, label, text = "VIEW MORE" }: { href: string; label: 
   );
 }
 
+/* ══ 진단 리포트 샘플 ═════════════════════════════════
+   첫 화면 바로 아래. 문의하기 전에 "무엇을 받는지"를 먼저 보여줍니다.
+   실제 병원이 아닌 예시라는 것을 배지와 안내문 두 곳에서 밝힙니다. */
+export function ReportSample() {
+  const R = C.REPORT_SAMPLE;
+  const r = R.report;
+  return (
+    <section id="report-sample" className="rpt" aria-labelledby="rpt-title">
+      <Container className="rpt-inner">
+        <div className="rpt-intro">
+          <TitleBox id="rpt-title" cate={R.cate} title={R.title} />
+          <p className="rpt-lead" data-reveal>
+            {R.lead}
+          </p>
+          <ul className="rpt-points" data-reveal>
+            {R.points.map((p) => (
+              <li key={p}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m5 12.5 4.5 4.5L19 7.5" />
+                </svg>
+                {p}
+              </li>
+            ))}
+          </ul>
+          <div className="rpt-cta" data-reveal>
+            <Link href={C.PRIMARY_CTA.href} className="rpt-cta-btn">
+              {R.cta}
+              <span aria-hidden="true">→</span>
+            </Link>
+            <span className="rpt-cta-note">{R.ctaNote}</span>
+          </div>
+        </div>
+
+        <figure className="rpt-paper" data-reveal style={{ "--reveal-delay": "120ms" } as React.CSSProperties}>
+          <figcaption className="sr-only">{R.disclaimer}</figcaption>
+          <div className="rpt-head">
+            <div className="rpt-head-top">
+              <span className="rpt-kicker">Diagnosis Report</span>
+              <span className="rpt-badge">{r.badge}</span>
+            </div>
+            <p className="rpt-clinic">{r.clinic}</p>
+            <p className="rpt-meta">{r.meta}</p>
+          </div>
+
+          <div className="rpt-block">
+            <p className="rpt-label">
+              <span className="tnum">01</span> 지금 상태
+            </p>
+            <ul className="rpt-areas">
+              {r.areas.map((a) => (
+                <li key={a.area}>
+                  <span className="rpt-area">{a.area}</span>
+                  <span className={`rpt-level rpt-level--${a.level}`}>{r.levels[a.level]}</span>
+                  <span className="rpt-note">{a.note}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rpt-block">
+            <p className="rpt-label">
+              <span className="tnum">02</span> {r.finding.label}
+            </p>
+            <p className="rpt-finding">{r.finding.title}</p>
+            <ul className="rpt-checked">
+              {r.finding.checked.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rpt-block">
+            <p className="rpt-label">
+              <span className="tnum">03</span> {r.priority.label}
+            </p>
+            <ol className="rpt-steps">
+              {r.priority.items.map((it, i) => (
+                <li key={it.what}>
+                  <span className="rpt-step-no tnum">{i + 1}</span>
+                  <span className="rpt-step-body">
+                    <span className="rpt-step-when">{it.when}</span>
+                    <span className="rpt-step-what">{it.what}</span>
+                    <span className="rpt-step-why">{it.why}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <p className="rpt-comment">
+            <span className="rpt-comment-label">담당 플래너 한마디</span>
+            {r.comment}
+          </p>
+        </figure>
+
+        <p className="rpt-disclaimer" data-reveal>
+          {R.disclaimer}
+        </p>
+      </Container>
+    </section>
+  );
+}
+
 /* ══ 세 번째 화면 — 대상 확인 ══════════════════════════
    더가든 메인 3번 화면의 배치를 따릅니다: 괄호 라벨 + 제목, 대문자 세리프 문장,
    세로 사진과 오른쪽 목록, 아래로 흐르는 외곽선 글씨.
@@ -133,26 +236,6 @@ export function Fit() {
           </ol>
         </div>
 
-        {/* 거르는 장치 — "월 4곳만"이 진짜가 되려면 안 받는 경우도 밝혀야 합니다 */}
-        <div className="exclude-block" data-reveal>
-          <Image src="/brand/mark-light.png" alt="" width={161} height={340} className="exclude-deco" aria-hidden="true" />
-          <p className="exclude-label">{A.excludeLabel}</p>
-          <ul className="exclude-list">
-            {A.exclude.map((e) => (
-              <li key={e.cond}>
-                <span className="exclude-mark" aria-hidden="true">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-                    <path d="m6 6 12 12M18 6 6 18" />
-                  </svg>
-                </span>
-                <span className="exclude-text">
-                  <span className="exclude-cond">{e.cond}</span>
-                  {e.why && <span className="exclude-why">{e.why}</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </Container>
 
       <div className="fit-track" aria-hidden="true">

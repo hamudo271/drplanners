@@ -98,17 +98,12 @@ export function Dock({ kakaoUrl }: { kakaoUrl?: string }) {
           !onContact && !onDiagnosis ? "grid-cols-2" : "grid-cols-1"
         }`}
       >
+        {/* 모바일은 위젯을 거치지 않고 문의 양식으로 바로 갑니다 — 한 번이라도 덜 누르게 */}
         {!onContact && (
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls="consult-panel"
-            onClick={(e) => show(e.currentTarget)}
-            className="flex h-14 items-center justify-center gap-2.5 text-sm text-ink-900"
-          >
+          <Link href={C.contact.href} className="flex h-14 items-center justify-center gap-2.5 text-sm text-ink-900">
             <span className="h-1.5 w-1.5 rounded-full bg-brass-500" aria-hidden />
-            문의
-          </button>
+            문의 남기기
+          </Link>
         )}
         {!onDiagnosis && (
           <Link href={C.diagnosis.href} className="flex h-14 items-center justify-center bg-forest-800 text-sm text-cream-100">

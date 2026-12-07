@@ -12,35 +12,53 @@ export const INTERESTS = [
 /** 국내 유선·휴대폰 번호 (하이픈 유무 무관) */
 const PHONE = /^0\d{1,2}-?\d{3,4}-?\d{4}$/;
 
+/* 회신 수단 — 전화나 이메일 중 하나만 있으면 됩니다. 적었다면 형식은 맞아야 합니다 */
 const phoneField = z
   .string()
   .trim()
-  .min(1, "연락처를 입력해주세요.")
-  .refine((v) => PHONE.test(v.replace(/\s/g, "")), {
-    message: "연락처 형식을 확인해주세요. (예: 02-1234-5678)",
+  .refine((v) => v === "" || PHONE.test(v.replace(/\s/g, "")), {
+    message: "연락처 형식을 확인해주세요. (예: 010-1234-5678)",
   });
+
+const emailField = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || z.email().safeParse(v).success, {
+    message: "이메일 형식을 확인해주세요.",
+  });
+
+const optionalText = (max: number) => z.string().trim().max(max).default("");
+
+/**
+ * 둘 다 비었을 때 — 연락처 칸 아래에 알립니다.
+ * when: 다른 칸에 오류가 있어도 함께 검사해 한 번에 모두 보여줍니다.
+ */
+const hasReply = (d: { phone: string; email: string }) => Boolean(d.phone || d.email);
+const NEED_REPLY = {
+  path: ["phone"],
+  message: "회신받으실 전화번호나 이메일 중 하나를 남겨주세요.",
+  when: (p: z.core.ParsePayload) => typeof p.value === "object" && p.value !== null,
+};
 
 const consentField = z.literal("on", { error: "개인정보 수집·이용에 동의해주세요." });
 
-export const contactSchema = z.object({
-  clinic: z.string().trim().min(1, "병원명을 입력해주세요.").max(100),
-  department: z.string().trim().min(1, "진료과목을 입력해주세요.").max(100),
-  name: z.string().trim().min(1, "담당자명을 입력해주세요.").max(50),
-  title: z.string().trim().max(50).optional().or(z.literal("")),
-  phone: phoneField,
-  email: z
-    .string()
-    .trim()
-    .min(1, "이메일을 입력해주세요.")
-    .pipe(z.email("이메일 형식을 확인해주세요.")),
-  interests: z.array(z.enum(INTERESTS)).default([]),
-  message: z
-    .string()
-    .trim()
-    .min(10, "문의 내용을 10자 이상 입력해주세요.")
-    .max(5000, "문의 내용이 너무 깁니다. (최대 5000자)"),
-  consent: consentField,
-});
+/**
+ * 직접 문의 — 병원명과 회신 수단 하나로 시작할 수 있게 둡니다.
+ * 나머지(진료과목 · 담당자 · 문의 내용)는 적어주시면 좋지만 없어도 접수됩니다.
+ */
+export const contactSchema = z
+  .object({
+    clinic: z.string().trim().min(1, "병원명을 입력해주세요.").max(100),
+    department: optionalText(100),
+    name: optionalText(50),
+    title: optionalText(50),
+    phone: phoneField,
+    email: emailField,
+    interests: z.array(z.enum(INTERESTS)).default([]),
+    message: z.string().trim().max(5000, "문의 내용이 너무 깁니다. (최대 5000자)").default(""),
+    consent: consentField,
+  })
+  .refine(hasReply, NEED_REPLY);
 
 export type ContactInput = z.infer<typeof contactSchema>;
 
@@ -89,19 +107,18 @@ const answerField = z
   .max(200)
   .refine((v) => v.includes("|"), { message: "진단 응답 형식이 올바르지 않습니다." });
 
-export const diagnosisSchema = z.object({
-  clinic: z.string().trim().min(1, "병원명을 입력해주세요.").max(100),
-  department: z.string().trim().min(1, "진료과목을 입력해주세요.").max(100),
-  name: z.string().trim().min(1, "담당자명을 입력해주세요.").max(50),
-  phone: phoneField,
-  email: z
-    .string()
-    .trim()
-    .min(1, "이메일을 입력해주세요.")
-    .pipe(z.email("이메일 형식을 확인해주세요.")),
-  answers: z.array(answerField).min(1, "진단 문항에 응답해주세요.").max(10),
-  consent: consentField,
-});
+/** 무료 진단 — 병원명과 회신 수단 하나. 진료과목 · 담당자명은 선택입니다 */
+export const diagnosisSchema = z
+  .object({
+    clinic: z.string().trim().min(1, "병원명을 입력해주세요.").max(100),
+    department: optionalText(100),
+    name: optionalText(50),
+    phone: phoneField,
+    email: emailField,
+    answers: z.array(answerField).min(1, "진단 문항에 응답해주세요.").max(10),
+    consent: consentField,
+  })
+  .refine(hasReply, NEED_REPLY);
 
 export type DiagnosisInput = z.infer<typeof diagnosisSchema>;
 

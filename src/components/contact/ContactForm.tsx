@@ -6,15 +6,18 @@ import { submitContact } from "@/app/contact/actions";
 import { CONTACT_INITIAL, INTERESTS } from "@/lib/contact";
 import { Button, IconBox } from "@/components/ui";
 
-const TEXT_FIELDS = [
-  { name: "clinic", label: "병원명", required: true, autoComplete: "organization" },
-  { name: "department", label: "진료과목", required: true, autoComplete: "off" },
-  { name: "name", label: "담당자명", required: true, autoComplete: "name" },
-  { name: "title", label: "직함", required: false, autoComplete: "organization-title" },
+/**
+ * 필수는 병원명과 회신 수단 하나뿐입니다. 나머지는 "더 알려주시면" 묶음으로 내려
+ * 적지 않아도 접수되게 둡니다 — 처음 들어온 원장님이 칸 수에 막히지 않도록.
+ */
+const OPTIONAL_FIELDS = [
+  { name: "department", label: "진료과목", autoComplete: "off" },
+  { name: "name", label: "담당자명", autoComplete: "name" },
+  { name: "title", label: "직함", autoComplete: "organization-title" },
 ] as const;
 
 const CONTACT_FIELDS = [
-  { name: "phone", label: "연락처", type: "tel", autoComplete: "tel", placeholder: "02-1234-5678" },
+  { name: "phone", label: "전화번호", type: "tel", autoComplete: "tel", placeholder: "010-1234-5678" },
   { name: "email", label: "이메일", type: "email", autoComplete: "email", placeholder: "name@clinic.co.kr" },
 ] as const;
 
@@ -98,59 +101,84 @@ export function ContactForm() {
         {state.status === "error" ? state.message : ""}
       </p>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {TEXT_FIELDS.map((f) => (
-          <Field
-            key={f.name}
-            id={fieldId(f.name)}
-            errorId={errId(f.name)}
-            label={f.label}
-            required={f.required}
-            error={err(f.name)}
-          >
-            <input
-              id={fieldId(f.name)}
-              name={f.name}
-              type="text"
-              defaultValue={val(f.name)}
-              autoComplete={f.autoComplete}
-              aria-invalid={!!err(f.name)}
-              aria-describedby={err(f.name) ? errId(f.name) : undefined}
-              className={inputCls(!!err(f.name))}
-            />
-          </Field>
-        ))}
-      </div>
+      {/* 필수 1 — 병원명 */}
+      <Field id={fieldId("clinic")} errorId={errId("clinic")} label="병원명" required error={err("clinic")}>
+        <input
+          id={fieldId("clinic")}
+          name="clinic"
+          type="text"
+          defaultValue={val("clinic")}
+          autoComplete="organization"
+          aria-invalid={!!err("clinic")}
+          aria-describedby={err("clinic") ? errId("clinic") : undefined}
+          className={inputCls(!!err("clinic"))}
+        />
+      </Field>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        {CONTACT_FIELDS.map((f) => (
-          <Field
-            key={f.name}
-            id={fieldId(f.name)}
-            errorId={errId(f.name)}
-            label={f.label}
-            required
-            error={err(f.name)}
-          >
-            <input
-              id={fieldId(f.name)}
-              name={f.name}
-              type={f.type}
-              inputMode={f.type === "tel" ? "tel" : "email"}
-              placeholder={f.placeholder}
-              defaultValue={val(f.name)}
-              autoComplete={f.autoComplete}
-              aria-invalid={!!err(f.name)}
-              aria-describedby={err(f.name) ? errId(f.name) : undefined}
-              className={inputCls(!!err(f.name))}
-            />
-          </Field>
-        ))}
+      {/* 필수 2 — 회신 수단. 둘 중 하나만 있으면 됩니다 */}
+      <fieldset>
+        <legend className="block text-sm font-medium text-ink-900">
+          회신받으실 연락처<span aria-hidden> *</span>
+          <span className="sr-only"> (필수)</span>
+        </legend>
+        <p id={`${fieldId("reply")}-hint`} className="mt-1 text-sm text-ink-500">
+          전화번호나 이메일 중 하나만 적어주셔도 됩니다.
+        </p>
+        <div className="mt-1 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+          {CONTACT_FIELDS.map((f) => (
+            <div key={f.name}>
+              <label htmlFor={fieldId(f.name)} className="sr-only">
+                {f.label}
+              </label>
+              <input
+                id={fieldId(f.name)}
+                name={f.name}
+                type={f.type}
+                inputMode={f.type === "tel" ? "tel" : "email"}
+                placeholder={f.placeholder}
+                defaultValue={val(f.name)}
+                autoComplete={f.autoComplete}
+                aria-invalid={!!err(f.name)}
+                aria-describedby={`${fieldId("reply")}-hint${err("phone") ? ` ${errId("phone")}` : ""}`}
+                className={inputCls(!!err(f.name))}
+              />
+              {f.name === "email" && err("email") && <p className="mt-2 text-sm text-ink-900">{err("email")}</p>}
+            </div>
+          ))}
+        </div>
+        {err("phone") && (
+          <p id={errId("phone")} className="mt-2 text-sm text-ink-900">
+            {err("phone")}
+          </p>
+        )}
+      </fieldset>
+
+      {/* 선택 — 적어주시면 상담이 빨라집니다 */}
+      <div className="border-t border-ink-900/12 pt-7">
+        <p className="text-sm font-medium text-ink-900">
+          더 알려주시면 상담이 빨라집니다 <span className="font-normal text-ink-500">(선택)</span>
+        </p>
+        <div className="mt-5 grid gap-6 sm:grid-cols-3">
+          {OPTIONAL_FIELDS.map((f) => (
+            <Field key={f.name} id={fieldId(f.name)} errorId={errId(f.name)} label={f.label} error={err(f.name)}>
+              <input
+                id={fieldId(f.name)}
+                name={f.name}
+                type="text"
+                defaultValue={val(f.name)}
+                autoComplete={f.autoComplete}
+                aria-invalid={!!err(f.name)}
+                aria-describedby={err(f.name) ? errId(f.name) : undefined}
+                className={inputCls(!!err(f.name))}
+              />
+            </Field>
+          ))}
+        </div>
       </div>
 
       {/* 관심 솔루션 */}
       <fieldset>
-        <legend className="text-sm font-medium text-ink-900">관심 솔루션 (중복 선택)</legend>
+        <legend className="text-sm font-medium text-ink-900">관심 솔루션 <span className="font-normal text-ink-500">(중복 선택)</span></legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {INTERESTS.map((t) => (
             <label
@@ -175,13 +203,12 @@ export function ContactForm() {
         id={fieldId("message")}
         errorId={errId("message")}
         label="문의 내용"
-        required
         error={err("message")}
       >
         <textarea
           id={fieldId("message")}
           name="message"
-          rows={7}
+          rows={5}
           defaultValue={val("message")}
           placeholder="병원 상황과 궁금한 점을 자유롭게 적어주세요."
           aria-invalid={!!err("message")}

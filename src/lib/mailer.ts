@@ -106,18 +106,18 @@ async function deliver(m: Mail): Promise<SendResult> {
 /** /contact 본 문의 폼 */
 export function sendContactEmail(data: ContactInput) {
   return deliver({
-    subject: `[문의] ${data.clinic} — ${data.name}`,
+    subject: `[문의] ${data.clinic}${data.name ? ` — ${data.name}` : ""}`,
     heading: "닥터플래너스 홈페이지 문의",
     rows: [
       ["병원명", data.clinic],
-      ["진료과목", data.department],
-      ["담당자", data.title ? `${data.name} (${data.title})` : data.name],
-      ["연락처", data.phone],
-      ["이메일", data.email],
+      ["진료과목", data.department || "-"],
+      ["담당자", data.name ? (data.title ? `${data.name} (${data.title})` : data.name) : "-"],
+      ["연락처", data.phone || "-"],
+      ["이메일", data.email || "-"],
       ["관심 솔루션", data.interests.length ? data.interests.join(", ") : "-"],
     ],
-    message: data.message,
-    replyTo: data.email,
+    message: data.message || "(문의 내용 없음 — 연락드려 여쭤보세요)",
+    replyTo: data.email || undefined,
   });
 }
 
@@ -132,16 +132,16 @@ export function sendDiagnosisEmail(data: DiagnosisInput) {
     .join("\n");
 
   return deliver({
-    subject: `[진단] ${data.clinic} — ${data.name}`,
+    subject: `[진단] ${data.clinic}${data.name ? ` — ${data.name}` : ""}`,
     heading: "무료 병원 진단 신청",
     rows: [
       ["병원명", data.clinic],
-      ["진료과목", data.department],
-      ["담당자", data.name],
-      ["연락처", data.phone],
-      ["이메일", data.email],
+      ["진료과목", data.department || "-"],
+      ["담당자", data.name || "-"],
+      ["연락처", data.phone || "-"],
+      ["이메일", data.email || "-"],
     ],
     message: `진단 응답\n\n${answers}`,
-    replyTo: data.email,
+    replyTo: data.email || undefined,
   });
 }

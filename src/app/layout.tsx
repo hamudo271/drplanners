@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Jost, Cormorant_Garamond, Noto_Sans_KR } from "next/font/google";
+import { Jost, Cormorant_Garamond } from "next/font/google";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -28,13 +28,7 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-/* 한글 본문 */
-const notoKr = Noto_Sans_KR({
-  subsets: ["latin"],
-  weight: ["200", "300", "400", "500"],
-  variable: "--font-noto-kr",
-  display: "swap",
-});
+/* 한글 본문은 프리텐다드(위 CSS import) — 쓰인 글자 묶음만 받아옵니다 */
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -140,7 +134,7 @@ export default function RootLayout({
   return (
     <html
       lang="ko"
-      className={`${jost.variable} ${cormorant.variable} ${notoKr.variable}`}
+      className={`${jost.variable} ${cormorant.variable}`}
     >
       <body>
         <script

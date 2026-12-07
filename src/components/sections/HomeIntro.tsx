@@ -42,13 +42,12 @@ const LINE_AT = MARK_AT + 900 - 250;
 const TITLE_AT = LINE_AT + 700;
 const TITLE_STEP = 32;
 const TITLE_DUR = 720;
-const DESC_STEP = 26;
 const DESC_DUR = 640;
 
 const titleCount = INTRO.hero.title.join("").replace(/\s/g, "").length;
-const descCount = INTRO.hero.desc.join("").replace(/\s/g, "").length;
+/* 설명 · 버튼 · 안내는 글자 단위가 아니라 덩어리로 차례차례 올라옵니다 */
 const DESC_AT = TITLE_AT + TITLE_DUR + TITLE_STEP * (titleCount - 1) - 350;
-const CTA_AT = DESC_AT + DESC_DUR + DESC_STEP * (descCount - 1) - 150;
+const CTA_AT = DESC_AT + DESC_DUR - 200;
 
 /**
  * 글자 단위로 쪼개 그립니다. 낱자는 inline-block 이라 아무 데서나 줄이 바뀔 수
@@ -265,8 +264,6 @@ export function HomeIntro() {
 
       {/* ══ 01 히어로 ══════════════════════════════════════ */}
       <section className="intro-hero" aria-label="닥터플래너스 소개">
-        <h1 className="sr-only">{hero.h1}</h1>
-
         <div className="intro-hero-inner">
           <div className="intro-hero-row">
             <Image
@@ -280,27 +277,32 @@ export function HomeIntro() {
             <span className="intro-line" aria-hidden="true" />
 
             <div className="intro-copy">
-              {/* 영문은 브랜드 태그라인 — 장식이라 낭독에서 빼고 h1이 뜻을 전합니다 */}
-              <p className="intro-title" aria-hidden="true">
-                <Chars lines={hero.title} at={TITLE_AT} step={TITLE_STEP} lineClass="intro-title-line" />
+              {/* 영문 태그라인은 장식 — 가장 큰 글씨는 원장님의 문제(한글)입니다 */}
+              <p className="intro-eyebrow" aria-hidden="true" style={{ "--d": `${LINE_AT + 300}ms` } as React.CSSProperties}>
+                {hero.eyebrow}
+              </p>
+              <h1 className="intro-title">
+                <span className="sr-only">{hero.h1}</span>
+                <span aria-hidden="true">
+                  <Chars lines={hero.title} at={TITLE_AT} step={TITLE_STEP} lineClass="intro-title-line" />
+                </span>
+              </h1>
+              <p className="intro-desc" style={{ "--d": `${DESC_AT}ms` } as React.CSSProperties}>
+                {hero.desc}
               </p>
 
-              <div className="intro-side">
-                <p className="intro-desc">
-                  <span className="sr-only">{hero.desc.join(" ")}</span>
-                  <span aria-hidden="true">
-                    <Chars lines={hero.desc} at={DESC_AT} step={DESC_STEP} lineClass="intro-desc-line" />
-                  </span>
-                </p>
-                <Link
-                  href={PRIMARY_CTA.href}
-                  className="intro-cta"
-                  style={{ "--d": `${CTA_AT}ms` } as React.CSSProperties}
-                >
-                  {PRIMARY_CTA.label}
+              <div className="intro-ctas" style={{ "--d": `${CTA_AT}ms` } as React.CSSProperties}>
+                <Link href={PRIMARY_CTA.href} className="intro-cta">
+                  {PRIMARY_CTA.short} 시작
                   <span aria-hidden="true">→</span>
                 </Link>
+                <a href={hero.sample.href} className="intro-cta intro-cta--ghost">
+                  {hero.sample.label}
+                </a>
               </div>
+              <p className="intro-meta" style={{ "--d": `${CTA_AT + 120}ms` } as React.CSSProperties}>
+                {hero.meta}
+              </p>
             </div>
           </div>
         </div>

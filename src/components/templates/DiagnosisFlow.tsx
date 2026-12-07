@@ -3,14 +3,16 @@
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { IconBox, Button } from "@/components/ui";
-import { DIAGNOSIS_QUESTIONS } from "@/content/diagnosis";
+import { DIAGNOSIS_QUESTIONS, LEVEL_LABELS } from "@/content/diagnosis";
 import { CONTACT_INITIAL } from "@/lib/contact";
 import { submitDiagnosis } from "@/app/diagnosis/actions";
 
 /**
  * 무료 병원 진단 — 카드 하나.
  *
- * 5개 문항 → 병원 정보 입력 → 접수. 전 사이트의 CTA가 여기 하나로 모이므로
+ * 5개 문항 → 응답 1차 요약 + 회신 정보 → 접수.
+ * 연락처를 묻기 전에, 방금 고른 답으로 "어디부터 볼지"를 먼저 보여줍니다.
+ * 필수는 병원명과 회신 수단(전화 또는 이메일) 하나입니다. 전 사이트의 CTA가 여기 하나로 모이므로
  * 실제로 접수되어야 합니다. 응답은 hidden 필드로 함께 전송되어
  * 담당 플래너가 연락 전에 병원 상태를 먼저 봅니다.
  *
@@ -19,7 +21,31 @@ import { submitDiagnosis } from "@/app/diagnosis/actions";
  */
 
 const QUESTIONS = DIAGNOSIS_QUESTIONS;
-const TOTAL = QUESTIONS.length + 1; // + 정보 입력
+const TOTAL = QUESTIONS.length + 1; // + 요약 · 회신 정보
+
+/** 응답 → 영역별 상태. 고르지 않은 문항은 level 이 undefined 입니다 */
+function summarize(answers: string[]) {
+  return QUESTIONS.map((q, i) => {
+    const choice = answers[i]?.split("|")[1];
+    const idx = choice ? q.options.indexOf(choice) : -1;
+    return {
+      area: q.area.replace(/ 진단$/, ""),
+      choice,
+      level: idx >= 0 ? q.levels[idx] : undefined,
+      hint: q.hint,
+    };
+  });
+}
+
+const OPTIONAL = [
+  { name: "department", label: "진료과목", ac: "off" },
+  { name: "name", label: "담당자명", ac: "name" },
+] as const;
+
+const REPLY = [
+  { name: "phone", label: "전화번호", type: "tel", ac: "tel", ph: "010-1234-5678" },
+  { name: "email", label: "이메일", type: "email", ac: "email", ph: "name@clinic.co.kr" },
+] as const;
 
 export function DiagnosisFlow() {
   const [step, setStep] = useState(1); // 1..5 = 문항, 6 = 정보 입력
@@ -68,7 +94,13 @@ export function DiagnosisFlow() {
     <div className="diagnosis-card" id="form">
       {/* 진행률 */}
       <div className="label label-ko flex justify-between">
-        <span>{done ? "접수 완료" : `${Math.min(step, TOTAL)} / ${TOTAL} 단계`}</span>
+        <span>
+          {done
+            ? "접수 완료"
+            : isForm
+              ? `${TOTAL} / ${TOTAL} 단계 · 요약과 회신 정보`
+              : `${step} / ${TOTAL} 단계`}
+        </span>
         <span className="tnum">{progress}%</span>
       </div>
       <div className="mt-3 h-1 w-full bg-ink-900/12">
@@ -134,10 +166,38 @@ export function DiagnosisFlow() {
         {/* ── 병원 정보 입력 ── */}
         {!done && isForm && (
           <form action={action} noValidate>
-            <p className="label label-ko">마지막 단계</p>
-            <h2 className="mt-4 text-xl font-medium md:text-2xl">
-              결과를 받아보실 정보를 입력해주세요.
-            </h2>
+            {/* ── 응답 1차 요약 — 연락처를 남기기 전에 먼저 보여드립니다 ── */}
+            {(() => {
+              const rows = summarize(answers);
+              const urgent = rows.filter((r) => r.level === 2);
+              return (
+                <div className="diag-sum">
+                  <p className="label label-ko">응답으로 본 1차 요약</p>
+                  <h2 className="diag-sum-title">
+                    {urgent.length > 0
+                      ? `먼저 볼 곳은 ${urgent.map((r) => r.area).join(" · ")}입니다.`
+                      : "큰 구멍은 보이지 않습니다. 세부 점검에서 순서를 정합니다."}
+                  </h2>
+                  <ul className="diag-sum-list">
+                    {rows.map((r) => (
+                      <li key={r.area}>
+                        <span className="diag-sum-area">{r.area}</span>
+                        <span className={`rpt-level ${r.level != null ? `rpt-level--${r.level}` : "rpt-level--none"}`}>
+                          {r.level != null ? LEVEL_LABELS[r.level] : r.choice ? "해당 없음" : "응답 안 함"}
+                        </span>
+                        {r.level === 2 && <span className="diag-sum-hint">{r.hint}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="diag-sum-note">
+                    응답만으로 본 요약입니다. 담당 플래너가 병원 채널을 직접 확인한 뒤, 무엇부터
+                    손볼지 순서와 이유를 정리해 보내드립니다.
+                  </p>
+                </div>
+              );
+            })()}
+
+            <h3 className="mt-9 text-lg font-medium md:text-xl">정리된 결과를 어디로 보내드릴까요?</h3>
 
             {/* 응답을 함께 전송 — 담당자가 연락 전에 상태를 먼저 봅니다 */}
             {answers.filter(Boolean).map((a) => (
@@ -163,38 +223,83 @@ export function DiagnosisFlow() {
               </p>
             )}
 
-            <div className="mt-7 space-y-5">
-              {(
-                [
-                  { name: "clinic", label: "병원명", type: "text", ac: "organization" },
-                  { name: "department", label: "진료과목", type: "text", ac: "off" },
-                  { name: "name", label: "담당자명", type: "text", ac: "name" },
-                  { name: "phone", label: "연락처", type: "tel", ac: "tel" },
-                  { name: "email", label: "이메일", type: "email", ac: "email" },
-                ] as const
-              ).map((f) => (
-                <div key={f.name}>
-                  <label htmlFor={fieldId(f.name)} className="label label-ko">
-                    {f.label} <span aria-hidden="true">*</span>
-                  </label>
-                  <input
-                    id={fieldId(f.name)}
-                    name={f.name}
-                    type={f.type}
-                    required
-                    autoComplete={f.ac}
-                    defaultValue={val(f.name)}
-                    aria-invalid={!!err(f.name)}
-                    aria-describedby={err(f.name) ? errId(f.name) : undefined}
-                    className="mt-2 block h-11 w-full border border-ink-900/15 bg-cream-50 px-3.5 text-sm text-ink-900 transition-colors outline-none focus:border-forest-800"
-                  />
-                  {err(f.name) && (
-                    <p id={errId(f.name)} className="mt-2 text-sm text-ink-900">
-                      {err(f.name)}
-                    </p>
-                  )}
+            <div className="mt-6 space-y-5">
+              <div>
+                <label htmlFor={fieldId("clinic")} className="label label-ko">
+                  병원명 <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id={fieldId("clinic")}
+                  name="clinic"
+                  type="text"
+                  autoComplete="organization"
+                  defaultValue={val("clinic")}
+                  aria-invalid={!!err("clinic")}
+                  aria-describedby={err("clinic") ? errId("clinic") : undefined}
+                  className={INPUT}
+                />
+                {err("clinic") && (
+                  <p id={errId("clinic")} className="mt-2 text-sm text-ink-900">
+                    {err("clinic")}
+                  </p>
+                )}
+              </div>
+
+              {/* 회신 수단 — 둘 중 하나만 있으면 됩니다 */}
+              <fieldset>
+                <legend className="label label-ko">
+                  회신받으실 연락처 <span aria-hidden="true">*</span>
+                </legend>
+                <p id={fieldId("reply-hint")} className="mt-2 text-sm text-ink-500">
+                  전화번호나 이메일 중 하나만 적어주셔도 됩니다.
+                </p>
+                <div className="mt-1 grid gap-3 sm:grid-cols-2">
+                  {REPLY.map((f) => (
+                    <div key={f.name}>
+                      <label htmlFor={fieldId(f.name)} className="sr-only">
+                        {f.label}
+                      </label>
+                      <input
+                        id={fieldId(f.name)}
+                        name={f.name}
+                        type={f.type}
+                        autoComplete={f.ac}
+                        placeholder={f.ph}
+                        defaultValue={val(f.name)}
+                        aria-invalid={!!err(f.name)}
+                        aria-describedby={`${fieldId("reply-hint")}${err("phone") ? ` ${errId("phone")}` : ""}`}
+                        className={INPUT}
+                      />
+                      {f.name === "email" && err("email") && (
+                        <p className="mt-2 text-sm text-ink-900">{err("email")}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
+                {err("phone") && (
+                  <p id={errId("phone")} className="mt-2 text-sm text-ink-900">
+                    {err("phone")}
+                  </p>
+                )}
+              </fieldset>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {OPTIONAL.map((f) => (
+                  <div key={f.name}>
+                    <label htmlFor={fieldId(f.name)} className="label label-ko">
+                      {f.label} <span className="normal-case">(선택)</span>
+                    </label>
+                    <input
+                      id={fieldId(f.name)}
+                      name={f.name}
+                      type="text"
+                      autoComplete={f.ac}
+                      defaultValue={val(f.name)}
+                      className={INPUT}
+                    />
+                  </div>
+                ))}
+              </div>
 
               <div>
                 <label className="flex cursor-pointer items-start gap-3 pt-2">
@@ -226,7 +331,7 @@ export function DiagnosisFlow() {
                 ← 이전
               </button>
               <button type="submit" disabled={pending} className="disabled:opacity-50">
-                <Button>{pending ? "접수 중…" : "진단 신청하기"}</Button>
+                <Button>{pending ? "접수 중…" : "진단 결과 받기"}</Button>
               </button>
             </div>
           </form>
@@ -280,3 +385,6 @@ export function DiagnosisFlow() {
     </div>
   );
 }
+
+const INPUT =
+  "mt-2 block h-11 w-full border border-ink-900/15 bg-cream-50 px-3.5 text-sm text-ink-900 transition-colors outline-none focus:border-forest-800";
