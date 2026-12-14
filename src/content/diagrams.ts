@@ -32,13 +32,13 @@ export const TOUCHPOINTS = {
       no: "03",
       name: "블로그 · SNS",
       body: "이 병원이 뭘 잘하는지 확인합니다.",
-      ours: [{ label: "계정 운영", href: "/branding/account" }],
+      ours: [{ label: "SNS 계정 운영", href: "/branding/account" }],
     },
     {
       no: "04",
       name: "원내 화면",
       body: "대기하는 동안 한 번 더 설득됩니다.",
-      ours: [{ label: "대기실 영상 제작", href: "/branding/in-clinic-video" }],
+      ours: [{ label: "원내 영상 제작", href: "/branding/in-clinic-video" }],
     },
     {
       no: "05",

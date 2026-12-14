@@ -46,10 +46,10 @@ export const NAV: NavItem[] = [
     fullLabel: "병원 브랜딩",
     href: "/branding", en: "Clinic Branding",
     children: [
-      { label: "계정 운영", href: "/branding/account", en: "Channel Management", blurb: "인스타 · 유튜브 · 블로그 채널 운영" },
+      { label: "SNS 계정 운영", href: "/branding/account", en: "SNS Management", blurb: "인스타 · 유튜브 · 블로그 채널 운영" },
       { label: "플레이스 최적화", href: "/branding/place", en: "Place Optimization", blurb: "네이버 플레이스 상위 노출" },
       { label: "언론보도", href: "/branding/press", en: "Press & PR", blurb: "기사 · 인터뷰 · PR" },
-      { label: "대기실 영상 제작", href: "/branding/in-clinic-video", en: "Waiting Room Film", blurb: "대기실 · 진료실 화면에 트는 영상" },
+      { label: "원내 영상 제작", href: "/branding/in-clinic-video", en: "In-Clinic Film", blurb: "대기실 · 진료실 화면에 트는 영상" },
       { label: "영상 브랜딩", href: "/branding/video", en: "Brand Film", blurb: "브랜드 필름 · 숏폼" },
     ],
   },

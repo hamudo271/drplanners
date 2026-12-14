@@ -345,7 +345,7 @@ export const SOLUTIONS: Record<string, SolutionContent> = {
   },
 
   /* ══════════════════════════════════════════════════════
-     브랜딩 › 계정 운영
+     브랜딩 › SNS 계정 운영
      ══════════════════════════════════════════════════════ */
   "/branding/account": {
     lead: "병원 계정의 목적은 팔로워 수가 아니라, 내원 전에 쌓이는 신뢰입니다. 인스타그램·유튜브·블로그를 병원의 톤으로 운영합니다.",
@@ -1144,7 +1144,7 @@ const MARKETING_JOURNEY: HubJourney = {
       body: "병원명을 다시 검색해 플레이스 리뷰 · 홈페이지 · SNS를 확인합니다. 마음을 정하는 자리입니다.",
       ours: [
         { label: "플레이스 최적화", href: "/branding/place" },
-        { label: "계정 운영", href: "/branding/account" },
+        { label: "SNS 계정 운영", href: "/branding/account" },
         { label: "홈페이지 제작", href: "/medical-ai/website" },
       ],
     },
@@ -1161,7 +1161,7 @@ const MARKETING_JOURNEY: HubJourney = {
       body: "후기를 남기고 지인에게 말합니다. 다음 환자의 2차 검색 재료가 됩니다.",
       ours: [
         { label: "플레이스 최적화 — 리뷰 관리", href: "/branding/place" },
-        { label: "계정 운영", href: "/branding/account" },
+        { label: "SNS 계정 운영", href: "/branding/account" },
       ],
     },
   ],
