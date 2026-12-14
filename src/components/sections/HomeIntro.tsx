@@ -252,13 +252,13 @@ export function HomeIntro() {
       <div className="intro-bg intro-bg--hero" aria-hidden="true">
         {HOME.introFrames.map((src, i) => (
           <div key={src} className="intro-frame" style={{ "--i": i } as React.CSSProperties}>
-            <Image src={src} alt="" fill preload={i === 0} sizes="100vw" className="object-cover" />
+            <Image src={src} alt="" fill preload={i === 0} quality={60} sizes="100vw" className="object-cover" />
           </div>
         ))}
         <div className="intro-bg-shade" />
       </div>
       <div className="intro-bg intro-bg--why" aria-hidden="true">
-        <Image src={HOME.introWhyBg} alt="" fill sizes="100vw" className="object-cover" />
+        <Image src={HOME.introWhyBg} alt="" fill quality={60} sizes="100vw" className="object-cover" />
         <div className="intro-bg-shade intro-bg-shade--why" />
       </div>
 
@@ -272,6 +272,7 @@ export function HomeIntro() {
               width={161}
               height={340}
               preload
+              sizes="80px"
               className="intro-mark"
             />
             <span className="intro-line" aria-hidden="true" />
@@ -337,13 +338,14 @@ export function HomeIntro() {
 
           <div className="why-card">
             <div className="why-card-media">
-              <Image src={HOME.introWhyCard} alt="" fill sizes="100vw" className="object-cover" />
+              <Image src={HOME.introWhyCard} alt="" fill quality={60} sizes="100vw" className="object-cover" />
             </div>
             <Image
               src="/intro/wordmark-full-light.png"
               alt=""
               width={1569}
               height={335}
+              sizes="(max-width: 767px) 144px, 192px"
               className="why-card-logo"
             />
             <p className="why-card-desc">
@@ -367,6 +369,7 @@ export function HomeIntro() {
                 alt="DR.PLANERS"
                 width={1569}
                 height={136}
+                sizes="(max-width: 767px) 78vw, 672px"
                 className="why-wordmark why-motion"
               />
               <h2 id="why-title" className="why-title why-motion">
@@ -394,6 +397,7 @@ export function HomeIntro() {
         alt=""
         width={161}
         height={340}
+        sizes="80px"
         className="intro-flymark"
         aria-hidden="true"
       />

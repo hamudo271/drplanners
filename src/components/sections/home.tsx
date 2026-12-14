@@ -178,7 +178,7 @@ export function Fit() {
   return (
     <section id="audience" className="fit" aria-labelledby="fit-title">
       <div className="fit-deco-mark" aria-hidden="true">
-        <Image src="/brand/mark.png" alt="" width={161} height={340} />
+        <Image src="/brand/mark.png" alt="" width={161} height={340} sizes="161px" />
       </div>
       <FrameLines />
 
@@ -446,6 +446,7 @@ export function Evidence() {
             alt=""
             width={1569}
             height={136}
+            sizes="250px"
             className="prm-logo"
           />
           <span className="prm-vline" aria-hidden="true" />

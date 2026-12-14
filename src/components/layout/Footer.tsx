@@ -10,7 +10,7 @@ import { COMPANY, ADDRESS_LINE, TEL_HREF } from "@/config/company";
  * 아래: 저작권 줄, 그리고 판 바닥에 걸린 큰 워드마크.
  */
 const COLUMNS = [
-  { title: "Company", hrefs: ["/about", "/about/philosophy", "/about/company"] },
+  { title: "Company", hrefs: ["/about", "/about/philosophy"] },
   { title: "Services", hrefs: ["/signature", "/branding", "/marketing", "/medical-ai"] },
   { title: "Insight", hrefs: ["/insight/column", "/insight/blog", "/insight/faq", "/insight/notice"] },
 ];
@@ -44,6 +44,7 @@ export function Footer() {
               alt="DR.PLANERS — Medical Growth Partners"
               width={1815}
               height={340}
+              sizes="280px"
               className="ft-logo"
             />
             <p className="ft-tagline">
@@ -86,7 +87,7 @@ export function Footer() {
               <ul className="ft-links">
                 {col.hrefs.map((h) => (
                   <li key={h}>
-                    <Link href={h} className="ft-link">
+                    <Link href={h} prefetch={false} className="ft-link">
                       {labelFor(h)}
                     </Link>
                   </li>
@@ -123,7 +124,7 @@ export function Footer() {
 
         <div className="ft-bottom">
           <span className="ft-copy tnum">© 2026 DR.PLANERS. All rights reserved.</span>
-          <Link href="/privacy" className="ft-privacy">
+          <Link href="/privacy" prefetch={false} className="ft-privacy">
             개인정보처리방침
           </Link>
         </div>

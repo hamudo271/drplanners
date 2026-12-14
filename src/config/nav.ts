@@ -31,7 +31,6 @@ export const NAV: NavItem[] = [
     href: "/about", en: "About Dr.Planers",
     children: [
       { label: "닥터플래너스 철학", href: "/about/philosophy", en: "Our Philosophy", blurb: "We plan. You practice." },
-      { label: "회사소개", href: "/about/company", en: "Company", blurb: "조직 · 연혁 · 파트너" },
     ],
   },
   {
@@ -40,8 +39,8 @@ export const NAV: NavItem[] = [
     href: "/signature", en: "Growth Planning",
     children: [
       { label: "원장 개인 브랜딩", href: "/signature/doctor", en: "Doctor Branding", blurb: "원장님을 아는 사람이 병원을 찾습니다" },
-      { label: "개원 준비", href: "/signature/opening", en: "Opening Planning", blurb: "개원 준비부터 오픈까지" },
-      { label: "성장 재설계", href: "/signature/growth", en: "Growth Redesign", blurb: "운영 중인 병원의 다음 구간" },
+      { label: "개원 준비 플랜", href: "/signature/opening", en: "Opening Planning", blurb: "개원 준비부터 오픈까지" },
+      { label: "성장 재설계 플랜", href: "/signature/growth", en: "Growth Redesign", blurb: "운영 중인 병원의 다음 구간" },
     ],
   },
   {

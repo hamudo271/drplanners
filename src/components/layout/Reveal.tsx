@@ -10,7 +10,17 @@ import { useEffect } from "react";
  * 2. 클라이언트 라우팅으로 갈아끼워진 페이지의 요소도 관찰한다 — MutationObserver.
  * 3. 뒤로가기 스크롤 복원 등으로 이미 뷰포트 위에 있는 요소는 즉시 표시한다
  *    (위쪽 요소는 IntersectionObserver 교차가 다시 일어나지 않기 때문).
+ *
+ * 덤으로, 끝없이 도는 장식 애니메이션(흐르는 글씨 · 사진 교차 · 천천히 움직이는 사진)은
+ * 화면 밖에 있는 동안 멈춥니다 — 안 보이는 곳에서 그리느라 스크롤이 무거워지지 않게.
  */
+
+/** 화면 밖에서 멈출 반복 애니메이션의 바깥 상자 */
+const LOOPS = ".intro-hero, .why-track, .fit-track, .sx-ghost, .tl-item, .veil-left, .veil-soft";
+
+/** 첫 화면의 사진 교차는 .intro-hero 밖(고정 배경)에 있어 바깥 .intro 에 표시합니다 */
+const pauseTarget = (el: Element) =>
+  el.classList.contains("intro-hero") ? el.closest(".intro") : el;
 export function Reveal() {
   useEffect(() => {
     const root = document.documentElement;
@@ -41,6 +51,28 @@ export function Reveal() {
       { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
     );
 
+    const loopIo = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const t = pauseTarget(e.target);
+          if (!t) continue;
+          const cls = e.target.classList.contains("intro-hero") ? "hero-paused" : "is-paused";
+          t.classList.toggle(cls, !e.isIntersecting);
+        }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    const loops = new WeakSet<Element>();
+    const watchLoops = (scope: ParentNode) => {
+      const add = (el: Element) => {
+        if (loops.has(el)) return;
+        loops.add(el);
+        loopIo.observe(el);
+      };
+      if (scope instanceof Element && scope.matches(LOOPS)) add(scope);
+      scope.querySelectorAll?.(LOOPS).forEach(add);
+    };
+
     const track = (el: Element) => {
       if (seen.has(el)) return;
       seen.add(el);
@@ -55,6 +87,7 @@ export function Reveal() {
     const scan = (scope: ParentNode) => {
       if (scope instanceof Element && scope.matches("[data-reveal]")) track(scope);
       scope.querySelectorAll?.("[data-reveal]").forEach(track);
+      watchLoops(scope);
     };
 
     scan(document);
@@ -72,6 +105,7 @@ export function Reveal() {
     return () => {
       mo.disconnect();
       io.disconnect();
+      loopIo.disconnect();
     };
   }, []);
 

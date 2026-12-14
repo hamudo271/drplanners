@@ -156,6 +156,9 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   html.js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
 
+/* 화면 밖의 반복 애니메이션은 멈춰 둡니다 (Reveal.tsx 가 표시) */
+.is-paused, .is-paused *, .hero-paused .intro-frame { animation-play-state: paused !important; }
+
 /* ── PROBLEM 타임라인: 시각이 하나씩 켜집니다 ─────── */
 .tl-item { --tl-dur: 12s; }
 .tl-item .tl-dot {

@@ -155,7 +155,7 @@ function Panel({
     <>
       <header className="cw-head">
         <span className="cw-avatar">
-          <Image src="/brand/mark-light.png" alt="" width={161} height={340} />
+          <Image src="/brand/mark-light.png" alt="" width={161} height={340} sizes="24px" />
         </span>
         <span className="cw-head-text">
           <strong>{C.title}</strong>
