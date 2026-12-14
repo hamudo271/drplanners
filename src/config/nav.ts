@@ -26,12 +26,10 @@ export type NavItem = {
 
 export const NAV: NavItem[] = [
   {
-    label: "닥터플래너스",
-    fullLabel: "닥터플래너스",
-    href: "/about", en: "About Dr.Planers",
-    children: [
-      { label: "닥터플래너스 철학", href: "/about/philosophy", en: "Our Philosophy", blurb: "We plan. You practice." },
-    ],
+    // 하위 메뉴 없이 철학 페이지로 바로 갑니다. /about(회사 소개)는 푸터에서 연결합니다
+    label: "닥터플래너스 철학",
+    fullLabel: "닥터플래너스 철학",
+    href: "/about/philosophy", en: "Our Philosophy",
   },
   {
     label: "성장 플래닝",
@@ -158,6 +156,7 @@ export function findByHref(href: string) {
 
 /** 메뉴에 없는 페이지의 영문 이름 */
 const EXTRA_EN: Record<string, string> = {
+  "/about": "About Dr.Planers",
   "/contact": "Contact",
   "/privacy": "Privacy Policy",
 };

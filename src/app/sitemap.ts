@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     entry("/", 1, "weekly", { image: HOME.cta }),
     entry(NAV_CTA.href, 0.9, "monthly", { image: DIAGNOSIS_HERO }),
+    entry("/about", 0.7, "monthly", { image: HUB_HERO["/about"] }),
 
     // 대메뉴 허브
     ...NAV.map((item) =>

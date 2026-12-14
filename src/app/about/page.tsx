@@ -9,9 +9,9 @@ export const metadata = pageMeta({
 import Image from "next/image";
 import Link from "next/link";
 import { Container, H2 } from "@/components/ui";
-import { PageHero, CtaBand, findHub } from "@/components/templates/shared";
+import { PageHero, CtaBand } from "@/components/templates/shared";
 import { ABOUT, HUB_HERO } from "@/config/images";
-import { enFor } from "@/config/nav";
+import { NAV, enFor } from "@/config/nav";
 
 const VALUES = [
   { t: "한 병원, 한 계획", d: "진료과와 상권에 따라 작동하는 전략이 다릅니다." },
@@ -21,7 +21,8 @@ const VALUES = [
 ];
 
 export default function Page() {
-  const hub = findHub("/about");
+  // 철학 페이지가 대메뉴가 되어, 아래 카드는 그 메뉴 하나를 보여줍니다
+  const hub = { children: NAV.filter((n) => n.href === "/about/philosophy").map((n) => ({ ...n, blurb: "We plan. You practice." })) };
   return (
     <>
       <PageHero

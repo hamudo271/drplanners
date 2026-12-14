@@ -15,6 +15,9 @@ const COLUMNS = [
   { title: "Insight", hrefs: ["/insight/column", "/insight/blog", "/insight/faq", "/insight/notice"] },
 ];
 
+/** 헤더 메뉴에는 없는 페이지의 푸터 라벨 */
+const EXTRA_LABEL: Record<string, string> = { "/about": "회사 소개" };
+
 /** nav.ts에서 라벨을 찾아옵니다 — 메뉴 변경 시 푸터도 같이 따라갑니다 */
 function labelFor(href: string) {
   for (const item of NAV) {
@@ -22,7 +25,7 @@ function labelFor(href: string) {
     const child = item.children?.find((c) => c.href === href);
     if (child) return child.label;
   }
-  return href;
+  return EXTRA_LABEL[href] ?? href;
 }
 
 function Arrow() {

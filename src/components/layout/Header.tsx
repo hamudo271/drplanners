@@ -88,16 +88,17 @@ export function Header() {
               </Link>
 
               {item.children && (
-                <div className="invisible absolute top-full left-1/2 min-w-[220px] -translate-x-1/2 border border-ink-900/10 bg-cream-50 text-ink-900 opacity-0 shadow-[0_18px_40px_-18px_rgba(22,35,27,0.28)] transition-all duration-300 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <ul className="py-2">
-                    {item.children.map((c) => (
-                      <li key={c.href}>
+                <div className="hd-dd">
+                  <ul className="hd-dd-list">
+                    {item.children.map((c, i) => (
+                      <li key={c.href} style={{ "--i": i } as React.CSSProperties}>
                         <Link
                           href={c.href}
                           prefetch={false}
-                          className="block px-6 py-2.5 text-center text-sm whitespace-nowrap"
+                          aria-current={pathname === c.href ? "page" : undefined}
+                          className="hd-dd-link"
                         >
-                          {c.label}
+                          <span>{c.label}</span>
                         </Link>
                       </li>
                     ))}
