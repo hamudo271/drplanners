@@ -1668,7 +1668,8 @@ html.js .bn-row[data-reveal]:not(.is-in) .bn-name { opacity: 0; }
   position: absolute;
   top: 100%;
   left: 50%;
-  min-width: 220px;
+  width: max-content; /* 가장 긴 항목에 맞춥니다 — 고정 폭이면 짧은 메뉴에 여백이 남습니다 */
+  min-width: 132px;
   padding-top: 10px; /* 메뉴 글자와 패널 사이 — 마우스가 지나가는 다리 */
   transform: translate(-50%, 8px);
   opacity: 0;
@@ -1724,7 +1725,7 @@ html.js .bn-row[data-reveal]:not(.is-in) .bn-name { opacity: 0; }
 
 .hd-dd-list {
   position: relative;
-  padding: 14px 0;
+  padding: 12px 0;
   color: var(--color-ink-900);
 }
 .hd-dd-list li {
@@ -1743,7 +1744,7 @@ html.js .bn-row[data-reveal]:not(.is-in) .bn-name { opacity: 0; }
 
 .hd-dd-link {
   display: block;
-  padding: 10px 28px;
+  padding: 10px 22px;
   text-align: center;
   font-size: 0.875rem;
   white-space: nowrap;
